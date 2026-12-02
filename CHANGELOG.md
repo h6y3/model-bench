@@ -7,6 +7,19 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- T33-T37, a Todoist Inbox planner choosing work dates from a computed
+  afternoon availability: an away day (replaying a production incident), no
+  feasible day before a deadline, keeping the user's own date, spare minutes
+  split into windows too short for the task, and a batch sharing one afternoon.
+- `--openclaw` backend: each task is one `openclaw agent` turn with the
+  deployment's prompt, tools and logins, so subscription models (OpenAI via
+  Codex login, Claude via a Max login) can be measured; `--thinking` sets the
+  level; a fallback answer is an error.
+- `predicate` checker (a function over the parsed reply) and `in` / `not_in`
+  JSON assert operators.
+- Results for five models on T33-T37: `docs/2026-12-02-todoist-inbox-planner.md`.
+  gpt-6.2-sol 30/30, kimi-k3 29, glm-5.3-flash 28, claude-sonnet-5-5 28,
+  gpt-6-luna 26.
 - OpenRouter support. `--openrouter` uses OpenRouter's endpoint, reads the key
   from `$OPENROUTER_API_KEY`, records each call's billed cost and keeps the
   judge on local Ollama. `--provider JSON` pins OpenRouter routing,

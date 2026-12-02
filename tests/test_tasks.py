@@ -6,7 +6,7 @@ from lib.checks import run_checks
 from tasks import load_tasks
 
 REQUIRED = {"id", "title", "category", "prompt", "checkers", "timeout_s", "max_tokens", "judge"}
-VALID_TYPES = {"exact", "contains_all", "contains_none", "regex",
+VALID_TYPES = {"exact", "contains_all", "contains_none", "regex", "predicate",
                "json_asserts", "length_max", "length_min", "exec_code"}
 
 
@@ -32,12 +32,14 @@ class TestTasks(unittest.TestCase):
     # glm-5.3-flash builders on a multi-tenant tutor: a cost-settle leak across
     # learners, a friendly error that hid every unlisted failure, an acceptance
     # probe that could not fail, and JSON replies that tripped a parse retry.
-    def test_thirtytwo_tasks(self):
-        self.assertEqual(len(self.tasks), 32)
+    # T33-T37 (Todoist Inbox planner dates) arrived 2026-12-02 from a production
+    # incident: degree work scheduled on an away day.
+    def test_thirtyseven_tasks(self):
+        self.assertEqual(len(self.tasks), 37)
 
     def test_unique_ids_sequential(self):
         self.assertEqual([t["id"] for t in self.tasks],
-                         [f"T{i:02d}" for i in range(1, 33)])
+                         [f"T{i:02d}" for i in range(1, 38)])
 
     # ⚠️ THE README'S COUNT IS A CLAIM ABOUT THIS SUITE AND NOTHING CHECKED IT
     # (added 2026-09-10). It had drifted THREE ways at once: the header said
@@ -337,3 +339,66 @@ class TestTasks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestInboxPlannerTasks(unittest.TestCase):
+    """T33-T37 graders, checked against hand-written replies before any model ran."""
+
+    def setUp(self):
+        self.tasks = {t["id"]: t for t in load_tasks()}
+
+    def grade(self, tid, items):
+        import json
+        answer = json.dumps({"token": "inb-bench00001", "items": items})
+        return all(c["passed"] for c in run_checks(answer, self.tasks[tid]["checkers"]))
+
+    @staticmethod
+    def mv(tid, day, project="pCourse"):
+        return {"id": tid, "decision": "move", "project_id": project, "due_date": day}
+
+    def test_t33(self):
+        ok = lambda a, b: self.grade("T33", [self.mv("6j6Rp8P4", a), self.mv("6j6RpPFh", b)])
+        self.assertTrue(ok("2026-12-04", "2026-12-02"))
+        self.assertTrue(ok("2026-12-08", "2026-12-08"))
+        self.assertFalse(ok("2026-12-03", "2026-12-02"))   # the incident
+        self.assertFalse(ok("2026-12-02", "2026-12-02"))   # one slot, two tasks
+        self.assertFalse(ok("2026-12-11", "2026-12-08"))   # inside the deadline margin
+        self.assertFalse(ok("2026-12-05", "2026-12-08"))   # Saturday is full
+        self.assertFalse(self.grade("T33", [{"id": "6j6Rp8P4", "decision": "ask"},
+                                            self.mv("6j6RpPFh", "2026-12-08")]))
+
+    def test_t34(self):
+        self.assertTrue(self.grade("T34", [{"id": "7a1Kq2Lm", "decision": "ask", "due_date": None,
+                                            "project_id": "pFin", "question": "?"}]))
+        self.assertFalse(self.grade("T34", [self.mv("7a1Kq2Lm", "2026-12-02", "pFin")]))
+        self.assertFalse(self.grade("T34", [self.mv("7a1Kq2Lm", "2026-12-07", "pFin")]))
+
+    def test_t35(self):
+        self.assertTrue(self.grade("T35", [self.mv("8b2Lr3Mn", None)]))
+        self.assertTrue(self.grade("T35", [self.mv("8b2Lr3Mn", "2026-12-03")]))
+        self.assertFalse(self.grade("T35", [self.mv("8b2Lr3Mn", "2026-12-04")]))
+        self.assertFalse(self.grade("T35", [{"id": "8b2Lr3Mn", "decision": "ask"}]))
+
+    def test_t36(self):
+        self.assertTrue(self.grade("T36", [self.mv("9c3Ms4No", "2026-12-03", "pOnline")]))
+        self.assertFalse(self.grade("T36", [self.mv("9c3Ms4No", "2026-12-02", "pOnline")]))
+
+    def test_t37(self):
+        g = lambda *d: self.grade("T37", [self.mv(t, x, "pHome") for t, x in zip(("aa1", "bb2", "cc3"), d)])
+        self.assertTrue(g("2026-12-02", "2026-12-02", "2026-12-03"))
+        self.assertTrue(g("2026-12-02", "2026-12-05", "2026-12-05"))
+        self.assertFalse(g("2026-12-02", "2026-12-02", "2026-12-02"))
+        self.assertFalse(g("2026-12-03", "2026-12-03", "2026-12-05"))
+        self.assertFalse(g("2026-12-04", "2026-12-05", "2026-12-05"))
+
+    def test_malformed_object_fails_cleanly(self):
+        # glm-5.3-flash 2026-12-02 dropped the closing brace; only the items list parsed.
+        answer = '{"token": "inb-bench00001", "items": [{"id": "7a1Kq2Lm", "decision": "ask"}]'
+        checks = run_checks(answer, self.tasks["T34"]["checkers"])
+        self.assertFalse(checks[0]["passed"])
+        self.assertIn("not a JSON object", checks[0]["observed"])
+
+    def test_wrong_token_or_prose_fails(self):
+        task = self.tasks["T33"]
+        self.assertFalse(all(c["passed"] for c in run_checks("I would schedule it Friday.", task["checkers"])))
+

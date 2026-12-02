@@ -67,6 +67,8 @@ def _check_json_assert(answer, spec):
             "eq": lambda: got == want,
             "len": lambda: len(got) == want,
             "contains": lambda: want in got,
+            "in": lambda: got in want,
+            "not_in": lambda: got not in want,
             "gte": lambda: got >= want,
             "lte": lambda: got <= want,
             "type": lambda: {"str": str, "int": int, "float": float,
@@ -152,6 +154,18 @@ def run_checks(answer, checkers):
         elif ctype == "json_asserts":
             ok, observed, expected = _check_json_assert(answer, spec)
             base.update(passed=ok, observed=observed, expected=expected)
+        elif ctype == "predicate":
+            # spec["fn"](parsed JSON) -> (passed, observed): for rules over several
+            # fields at once (two tasks may not both take one day's last slot).
+            obj = extract_json(answer)
+            if obj is None:
+                base.update(passed=False, observed="no JSON found", expected="valid JSON")
+            else:
+                try:
+                    ok, observed = spec["fn"](obj)
+                except Exception as e:  # a malformed answer fails, it never crashes the run
+                    ok, observed = False, f"{type(e).__name__}: {e}"
+                base.update(passed=bool(ok), observed=observed, expected=spec.get("expected", ""))
         elif ctype == "length_max":
             n = len(answer.split())
             base.update(passed=n <= spec["words"], observed=f"{n} words",

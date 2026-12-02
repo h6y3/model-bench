@@ -97,3 +97,52 @@ class TestRequestBody(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOpenclawChat(unittest.TestCase):
+    OUT = ("[log] preamble\n" + __import__("json").dumps({"result": {
+        "payloads": [{"text": "OK"}],
+        "meta": {"finalAssistantVisibleText": "OK", "completion": {"finishReason": "stop"},
+                 "agentMeta": {"usage": {"input": 30000, "output": 9}},
+                 "executionTrace": {"winnerProvider": "openai", "winnerModel": "gpt-6.2-sol",
+                                    "fallbackUsed": False}}}}))
+
+    def fake(self, out, rc=0):
+        calls = []
+
+        class P:
+            returncode, stdout, stderr = rc, out, "boom"
+
+        def run(argv, **kw):
+            calls.append(argv)
+            return P()
+        return run, calls
+
+    def test_parses_reply_usage_and_served_model(self):
+        from lib.client import openclaw_chat
+        run, calls = self.fake(self.OUT)
+        r = openclaw_chat("openai/gpt-6.2-sol", [{"role": "user", "content": "hi"}],
+                          thinking="medium", run=run)
+        self.assertEqual(r["content"], "OK")
+        self.assertEqual(r["usage"], {"prompt_tokens": 30000, "completion_tokens": 9})
+        self.assertEqual(r["served_model"], "openai/gpt-6.2-sol")
+        argv = calls[0]
+        self.assertEqual(argv[argv.index("--thinking") + 1], "medium")
+        self.assertEqual(argv[argv.index("--model") + 1], "openai/gpt-6.2-sol")
+        self.assertTrue(argv[argv.index("--session-key") + 1].startswith("agent:main:model-bench-"))
+
+    def test_fallback_is_an_error(self):
+        from lib.client import ClientError, openclaw_chat
+        run, _ = self.fake(self.OUT.replace('"fallbackUsed": false', '"fallbackUsed": true'))
+        with self.assertRaises(ClientError):
+            openclaw_chat("openai/gpt-6.2-sol", [{"role": "user", "content": "hi"}], run=run)
+        run, _ = self.fake(self.OUT)
+        with self.assertRaises(ClientError):  # answered by a different model
+            openclaw_chat("ollama/glm-5.3-flash:cloud", [{"role": "user", "content": "hi"}], run=run)
+
+    def test_nonzero_exit_is_an_error(self):
+        from lib.client import ClientError, openclaw_chat
+        run, _ = self.fake("", rc=1)
+        with self.assertRaises(ClientError):
+            openclaw_chat("m", [{"role": "user", "content": "hi"}], run=run)
+

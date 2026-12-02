@@ -9,7 +9,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from lib.client import DEFAULT_TEMPERATURE, chat
+from lib.client import DEFAULT_TEMPERATURE, chat, openclaw_chat
 from lib.checks import run_checks, strip_think
 from lib.judge import judge_task
 from lib.report import est_cost, render_report
@@ -143,6 +143,11 @@ def main(argv=None):
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--baseline", default=None, help="prior runid to diff")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--openclaw", action="store_true",
+                    help="run each task as one `openclaw agent` turn (model ids like "
+                         "openai/gpt-6.2-sol); the deployment's prompt, tools and login")
+    ap.add_argument("--thinking", default=None,
+                    help="with --openclaw: thinking level (off|low|medium|high|...)")
     args = ap.parse_args(argv)
 
     if args.selftest:
@@ -177,13 +182,19 @@ def main(argv=None):
     if args.openrouter:
         extra["usage"] = {"include": True}
     client = make_client(base_url, api_key, extra or None)
-    judge_url = args.judge_base_url or (OLLAMA_URL if args.openrouter else base_url)
+    if args.openclaw:
+        def client(model, messages, **kw):
+            kw.pop("max_tokens", None)
+            return openclaw_chat(model, messages, thinking=args.thinking, **kw)
+        base_url = "openclaw-agent"
+    judge_url = args.judge_base_url or (OLLAMA_URL if args.openrouter or args.openclaw else base_url)
     # The provider pin is for the model under test; the judge model may not be
     # served by that provider, so it never inherits the pin.
     judge_client = (make_client(base_url, api_key,
                                 {k: v for k, v in extra.items() if k != "provider"} or None)
                     if judge_url == base_url else make_client(judge_url))
-    preflight(args.models, base_url, client)
+    if not args.openclaw:  # an openclaw turn costs a full agent run; tasks fail loud instead
+        preflight(args.models, base_url, client)
     runid = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     run = {"runid": runid, "base_url": base_url,
            "judge_model": judge_model, "judge_enabled": judge_enabled,
@@ -191,6 +202,7 @@ def main(argv=None):
            "settings": {"temperature": DEFAULT_TEMPERATURE,
                         "concurrency": args.concurrency, "only": args.only,
                         "provider": extra.get("provider"),
+                        "thinking": args.thinking if args.openclaw else None,
                         "api_key_env": key_env,
                         "judge_base_url": judge_url if judge_enabled else None},
            "results": {}}

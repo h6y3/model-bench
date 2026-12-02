@@ -102,3 +102,22 @@ class TestRunChecks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMembershipAndPredicate(unittest.TestCase):
+    def test_in_and_not_in(self):
+        c = {"type": "json_asserts", "asserts": [
+            {"path": "d", "op": "in", "value": ["a", "b"]},
+            {"path": "d", "op": "not_in", "value": ["c"]}]}
+        self.assertTrue(run_checks('{"d": "a"}', [c])[0]["passed"])
+        self.assertFalse(run_checks('{"d": "c"}', [c])[0]["passed"])
+
+    def test_predicate(self):
+        c = {"type": "predicate", "fn": lambda o: (o["x"] > 1, f"x={o['x']}")}
+        self.assertTrue(run_checks('{"x": 2}', [c])[0]["passed"])
+        self.assertFalse(run_checks('{"x": 0}', [c])[0]["passed"])
+        self.assertFalse(run_checks('no json', [c])[0]["passed"])
+        broken = run_checks('{"y": 1}', [c])[0]  # a crash in fn is a fail, not an error
+        self.assertFalse(broken["passed"])
+        self.assertIn("KeyError", broken["observed"])
+

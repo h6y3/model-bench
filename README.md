@@ -50,10 +50,21 @@ different precisions. Each task in `run.json` records the model and provider
 that actually answered (`served_model`, `served_provider`), and the report lists
 them under **Served by**. `--judge-base-url` points the judge elsewhere.
 
+**OpenClaw.** `--openclaw` runs each task as one `openclaw agent` turn in a fresh
+session, the path an OpenClaw deployment's own jobs take: its system prompt,
+tools, logins and fallback-free model pin. Model ids are OpenClaw's
+(`openai/gpt-6.2-sol`, `ollama/glm-5.3-flash:cloud`); `--thinking medium` sets
+the thinking level. A turn answered by a fallback model counts as an error.
+
+```bash
+python3 bench.py --openclaw --thinking medium --only T33,T34,T35,T36,T37 \
+  --models ollama/glm-5.3-flash:cloud openai/gpt-6.2-sol
+```
+
 Results land in `results/<runid>/` — `run.json` (machine-readable, everything)
 and `report.md` (the comparison). `docs/example-report.md` shows a real one.
 
-## The suite: 32 tasks, one per real-usage category
+## The suite: 37 tasks, one per real-usage category
 
 | ID | Category | Modeled on | Grading |
 |----|----------|-----------|---------|
@@ -89,6 +100,11 @@ and `report.md` (the comparison). `docs/example-report.md` shows a real one.
 | T30 | error classification | a friendly error that hid an expired key | **executed** with codes the prompt never names |
 | T31 | test validity | an acceptance probe that cannot fail | verdict line + named reason |
 | T32 | strict output | a JSON reply that tripped a parse retry | full-reply match + content assert |
+| T33 | scheduling | degree work around an away day (incident replay) | predicate over the JSON plan |
+| T34 | scheduling | no feasible day before the deadline: ask | predicate |
+| T35 | scheduling | keep the user's own date on a blocked day | predicate |
+| T36 | scheduling | spare minutes in pieces are not a window | predicate |
+| T37 | scheduling | three tasks competing for one afternoon | predicate |
 
 Every task is a small, readable Python file in [`tasks/`](tasks/) — open one, you'll
 get it in thirty seconds.
