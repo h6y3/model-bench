@@ -31,3 +31,17 @@ Repeat `20261207-002844` used the updated grader and the same prompts. Both Deep
 - **Gateway roles:** Tool-use compatibility and quota draw are unverified. This run does not qualify any model as a global agent fallback.
 
 Reproduce: `python3 bench.py --models mimo-v2.6-pro:cloud minimax-m3:cloud deepseek-v4.1-flash:cloud deepseek-v4-pro:cloud glm-5.4:cloud glm-5.3-flash:cloud kimi-k3:cloud --only T32,T34,T38,T39,T40,T41 --concurrency 1`. Final self-test: 102 passed.
+
+## Follow-up: production-shaped email replay
+
+On ten archived, labeled cases, using the current extractor prompt and parser on
+the same historical clock, V4 Pro matched Kimi K3: 9/10 action decisions,
+10/10 kind and deadline decisions, no unsupported actions, and no parse
+failures. Slowest calls were 9.17 s and 9.61 s respectively (the nearest-rank
+p95 at n=10). V4.1 Flash scored 8/10 actions, including one unsupported action,
+and its slowest call was 25.77 s. Calls went directly to Ollama; no fallback
+or alerts. These are aggregate results only; the private corpus is not part
+of this repository and is not needed to reproduce the synthetic benchmark.
+
+V4 Pro clears the screening gate. It is the candidate for the full labeled
+replay, not yet a production replacement. No live model routing changed.
