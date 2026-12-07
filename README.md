@@ -64,7 +64,7 @@ python3 bench.py --openclaw --thinking medium --only T33,T34,T35,T36,T37 \
 Results land in `results/<runid>/` — `run.json` (machine-readable, everything)
 and `report.md` (the comparison). `docs/example-report.md` shows a real one.
 
-## The suite: 37 tasks, one per real-usage category
+## The suite: 41 tasks, one per real-usage category
 
 | ID | Category | Modeled on | Grading |
 |----|----------|-----------|---------|
@@ -105,6 +105,10 @@ and `report.md` (the comparison). `docs/example-report.md` shows a real one.
 | T35 | scheduling | keep the user's own date on a blocked day | predicate |
 | T36 | scheduling | spare minutes in pieces are not a window | predicate |
 | T37 | scheduling | three tasks competing for one afternoon | predicate |
+| T38 | email-extraction | closed request vs quoted old deadline | predicate, regex |
+| T39 | email-extraction | corrected action and deadline | predicate, regex |
+| T40 | note-review | apparent conflict across scopes | predicate, regex |
+| T41 | note-review | overlapping active rules conflict | predicate, regex |
 
 Every task is a small, readable Python file in [`tasks/`](tasks/) — open one, you'll
 get it in thirty seconds.

@@ -3,6 +3,13 @@ import json
 from datetime import datetime, timezone
 
 RATES = {
+    # List-price estimates from the Dec 6 Ollama pricing guide, not quota debits.
+    "mimo-v2.6-pro:cloud": {"in": 0.435, "out": 0.87},
+    "minimax-m3:cloud": {"in": 0.60, "out": 2.40},
+    "kimi-k3:cloud": {"in": 3.00, "out": 15.00},
+    "glm-5.4:cloud": {"in": 1.40, "out": 4.40},
+    "deepseek-v4-pro:cloud": {"in": 1.32, "out": 3.96},  # peak; off-peak is half
+
     "glm-5.3-flash:cloud": {"in": 0.15, "out": 0.50},
     "glm-5.3:cloud": {"in": 1.40, "out": 4.40},
     "gemma4:31b:cloud": {"in": 0.10, "out": 0.40},  # approximate

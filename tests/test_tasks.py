@@ -34,12 +34,12 @@ class TestTasks(unittest.TestCase):
     # probe that could not fail, and JSON replies that tripped a parse retry.
     # T33-T37 (Todoist Inbox planner dates) arrived 2026-12-02 from a production
     # incident: degree work scheduled on an away day.
-    def test_thirtyseven_tasks(self):
-        self.assertEqual(len(self.tasks), 37)
+    def test_fortyone_tasks(self):
+        self.assertEqual(len(self.tasks), 41)
 
     def test_unique_ids_sequential(self):
         self.assertEqual([t["id"] for t in self.tasks],
-                         [f"T{i:02d}" for i in range(1, 38)])
+                         [f"T{i:02d}" for i in range(1, 42)])
 
     # ⚠️ THE README'S COUNT IS A CLAIM ABOUT THIS SUITE AND NOTHING CHECKED IT
     # (added 2026-09-10). It had drifted THREE ways at once: the header said
@@ -402,3 +402,22 @@ class TestInboxPlannerTasks(unittest.TestCase):
         task = self.tasks["T33"]
         self.assertFalse(all(c["passed"] for c in run_checks("I would schedule it Friday.", task["checkers"])))
 
+
+
+class TestQuotaWorkloads(unittest.TestCase):
+    def test_accept_gold_reject_extra_text_and_wrong_fact(self):
+        import json
+        from lib.checks import run_checks
+        from tasks import load_tasks
+
+        for task in load_tasks():
+            if task["id"] not in {"T38", "T39", "T40", "T41"}:
+                continue
+            with self.subTest(task=task["id"]):
+                specs = task["checkers"]
+                raw = specs[0]["expected"]
+                self.assertTrue(all(x["passed"] for x in run_checks(raw, specs)))
+                self.assertFalse(all(x["passed"] for x in run_checks("Here: " + raw, specs)))
+                obj = json.loads(raw)
+                obj[next(iter(obj))] = "fabricated"
+                self.assertFalse(all(x["passed"] for x in run_checks(json.dumps(obj), specs)))

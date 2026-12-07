@@ -7,6 +7,8 @@ versioning: [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- T38–T41 synthetic email and note-review cases; seven-model results in
+  `docs/2026-12-06-kimi-replacement.md`.
 - T33-T37, a Todoist Inbox planner choosing work dates from a computed
   afternoon availability: an away day (replaying a production incident), no
   feasible day before a deadline, keeping the user's own date, spare minutes
