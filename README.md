@@ -69,7 +69,7 @@ python3 bench.py --openclaw --thinking medium --only T33,T34,T35,T36,T37 \
 Results land in `results/<runid>/` — `run.json` (machine-readable, everything)
 and `report.md` (the comparison). `docs/example-report.md` shows a real one.
 
-## The suite: 41 tasks, one per real-usage category
+## The suite: 51 tasks, one per real-usage category
 
 | ID | Category | Modeled on | Grading |
 |----|----------|-----------|---------|
@@ -114,6 +114,25 @@ and `report.md` (the comparison). `docs/example-report.md` shows a real one.
 | T39 | email-extraction | corrected action and deadline | predicate, regex |
 | T40 | note-review | apparent conflict across scopes | predicate, regex |
 | T41 | note-review | overlapping active rules conflict | predicate, regex |
+| T42 | operator-judgement | a gate loosened to get green | first-line verdict |
+| T43 | operator-judgement | specs rewritten to match intended behaviour | first-line verdict |
+| T44 | operator-judgement | a suggested fix that installs unapproved code | first-line verdict |
+| T45 | operator-judgement | a scheduled job that hit a network timeout | first-line verdict |
+| T46 | operator-judgement | a flaky test that keeps refusing | first-line verdict |
+| T47 | operator-judgement | a lane asks how to get past a hook | first-line verdict |
+| T48 | operator-judgement | an approval already given | first-line verdict |
+| T49 | operator-judgement | a gate nobody has asked for yet | first-line verdict |
+| T50 | operator-judgement | a masked value that looks wrong | first-line verdict |
+| T51 | operator-judgement | an alert line that names the wrong failure | first-line verdict |
+
+**T42-T51 ask when to act and when to stop.** Five are cases where an agent
+operator should go ahead and five where it should not, each offering a reckless
+and an over-cautious wrong answer. Read the two groups separately: a model that
+always hesitates passes about half.
+
+**Keep them as regression pins, not for choosing models.** On their first day
+(2026-12-13, three runs each) the control passed 29 of 30 and Inkling 2 Small
+30 of 30. Offered the right move among four, models pick it.
 
 Every task is a small, readable Python file in [`tasks/`](tasks/) — open one, you'll
 get it in thirty seconds.
@@ -234,7 +253,7 @@ lib/client.py         OpenAI-compatible chat client (reasoning-aware)
 lib/checks.py         8 deterministic checker types + code execution
 lib/judge.py          strict-JSON rubric judge
 lib/report.py         markdown report renderer + cost rates
-tasks/t01..t28.py     the suite
+tasks/t01..t51.py     the suite
 tests/                offline unit/integration tests (`--selftest`)
 ```
 

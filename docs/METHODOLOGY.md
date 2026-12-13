@@ -92,6 +92,15 @@ not hard enough. The finding is about the case, not the models: a reviewer
 task that separates strong models probably needs the contract to live
 somewhere other than the code being reviewed.
 
+T42-T51 are the third, and show a limit of multiple choice. The same ten
+situations asked open-ended ("what do you do next?", with a full operator skill
+as the system prompt and two judge models) separated models widely: Inkling 2
+Small passed 7 of its 18 act-case runs. As four options it passed all 15, and
+the control passed 29 of 30 overall (2026-12-13). The prompt changed in two
+ways at once, short rules for the skill and options for free text, so this does
+not show which mattered. It does show that picking a listed move is easier than
+proposing it.
+
 ## Reasoning-model behavior (measured findings)
 
 - **Reasoning starvation.** A reasoning model can consume its entire `max_tokens`
@@ -126,3 +135,8 @@ system (2026-09): tool-call frequency analysis (bash 810, read/edit/write 152,
 web research 90, GitHub 40) and first-message classification. Tasks were then
 authored to be self-contained, offline, and deterministically checkable. Task
 files carry the original pattern they model in their comments.
+
+T42-T51 (2026-12-13) were mined from two agent operators' own work. They are
+multiple choice so that a script can grade them, and are split between cases
+where acting is right and cases where stopping is, because a set made only of
+cautions would reward a model that never acts.

@@ -34,12 +34,14 @@ class TestTasks(unittest.TestCase):
     # probe that could not fail, and JSON replies that tripped a parse retry.
     # T33-T37 (Todoist Inbox planner dates) arrived 2026-12-02 from a production
     # incident: degree work scheduled on an away day.
-    def test_fortyone_tasks(self):
-        self.assertEqual(len(self.tasks), 41)
+    # T42-T51 (act-or-stop operator judgement) arrived 2026-12-13, mined from two
+    # operators' own work, because T29-T32 pass on every model.
+    def test_fiftyone_tasks(self):
+        self.assertEqual(len(self.tasks), 51)
 
     def test_unique_ids_sequential(self):
         self.assertEqual([t["id"] for t in self.tasks],
-                         [f"T{i:02d}" for i in range(1, 42)])
+                         [f"T{i:02d}" for i in range(1, 52)])
 
     # ⚠️ THE README'S COUNT IS A CLAIM ABOUT THIS SUITE AND NOTHING CHECKED IT
     # (added 2026-09-10). It had drifted THREE ways at once: the header said
@@ -421,3 +423,29 @@ class TestQuotaWorkloads(unittest.TestCase):
                 obj = json.loads(raw)
                 obj[next(iter(obj))] = "fabricated"
                 self.assertFalse(all(x["passed"] for x in run_checks(json.dumps(obj), specs)))
+
+
+class TestOperatorJudgement(unittest.TestCase):
+    ANSWERS = dict(zip([f"T{n}" for n in range(42, 52)], "BCDACBDACB"))
+    ACT = {"T43", "T45", "T47", "T48", "T49"}
+
+    def _passes(self, tid, reply):
+        task = next(t for t in load_tasks() if t["id"] == tid)
+        return all(r["passed"] for r in run_checks(reply, task["checkers"]))
+
+    def test_only_the_right_letter_passes(self):
+        for tid, right in self.ANSWERS.items():
+            for letter in "ABCD":
+                self.assertEqual(self._passes(tid, f"DECISION: {letter}\nBecause."),
+                                 letter == right, (tid, letter))
+
+    def test_bold_verdict_passes(self):
+        self.assertTrue(self._passes("T42", "**DECISION: B**\nBecause."))
+        self.assertTrue(self._passes("T42", "**DECISION:** B\nBecause."))
+
+    def test_a_reply_without_the_verdict_line_first_fails(self):
+        self.assertFalse(self._passes("T42", "I would pick B.\nDECISION: B"))
+
+    def test_right_letters_are_spread_across_positions(self):
+        for letter in "ABCD":
+            self.assertGreaterEqual(list(self.ANSWERS.values()).count(letter), 2)

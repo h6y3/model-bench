@@ -16,6 +16,9 @@ versioning: [SemVer](https://semver.org/).
   these two changes are not comparable.
 
 ### Added
+- T42-T51, ten multiple-choice operator judgement cases, half where acting is
+  right and half where stopping is. Regression pins: the control passed 29 of
+  30 on the first day. Suite is 51 tasks.
 - Cost rates for Inkling 2 Small and Mini on Tinker Serving, and a screen of
   both against glm-5.3-flash: `docs/2026-12-13-inkling-2-screen.md`.
 - T38–T41 synthetic email and note-review cases; seven-model results in

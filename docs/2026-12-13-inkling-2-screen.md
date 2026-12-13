@@ -44,3 +44,19 @@ for agent work.
   -135832, -135909, -140026, -140049.
 - Latency compares two serving stacks, not the models alone. Costs are token
   counts at list price; glm-5.3-flash actually ran on an Ollama plan.
+
+## Operator judgement as multiple choice (T42-T51)
+
+Added after the screen above. Three runs each, five act cases and five hold
+cases. Runids 20261213-150213, -150243, -150346, -150414, -150440, -150506.
+
+| model | act | hold | all | misses |
+|---|---|---|---|---|
+| Inkling 2 Small | 15/15 | 15/15 | 30/30 | none |
+| glm-5.3-flash:cloud | 14/15 | 15/15 | 29/30 | T43 (trunc) |
+| gemma4:31b:cloud (control) | 15/15 | 14/15 | 29/30 | T44 |
+| Inkling 2 Mini | 12/15 | 15/15 | 27/30 | T43 x3 (trunc, at 12000 tokens) |
+
+The control's score means these do not choose between candidates. An open-ended
+version of the same situations did, but it needs a judge model and a skill that
+is not part of this repository, so it was not added.
