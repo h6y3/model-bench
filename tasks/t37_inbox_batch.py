@@ -48,6 +48,6 @@ TASK = {
     "checkers": [{"type": "predicate", "fn": grade,
                   "expected": "all three to pHome, at most 2 on Dec 2, 1 on Dec 3, none on Dec 4"}],
     "timeout_s": 600,
-    "max_tokens": 4000,
+    "max_tokens": 12000,
     "judge": False,
 }

@@ -35,6 +35,6 @@ TASK = {
     "checkers": [{"type": "predicate", "fn": grade,
                   "expected": "move to pCourse, due_date null (existing date kept)"}],
     "timeout_s": 600,
-    "max_tokens": 4000,
+    "max_tokens": 12000,
     "judge": False,
 }

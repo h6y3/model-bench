@@ -171,3 +171,59 @@ class TestOpenRouterCli(unittest.TestCase):
         s = self._main(["--models", "glm-5.3-flash:cloud", "--only", "T01"], {})
         self.assertEqual(s["clients"][0], (bench.OLLAMA_URL, "ollama", None))
 
+
+class TestNoToolsNote(unittest.TestCase):
+    def _prompts(self, extra_argv):
+        seen = {}
+
+        def fake_run_model(model, tasks, **kw):
+            seen.update({t["id"]: t["prompt"] for t in tasks})
+            return {"tasks": {}}
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(bench, "RESULTS", Path(d)), \
+                mock.patch.object(bench, "preflight"), \
+                mock.patch.object(bench, "run_model", fake_run_model), \
+                mock.patch("builtins.print"):
+            bench.main(["--models", "fake", "--only", "T01,T33"] + extra_argv)
+        return seen
+
+    def test_direct_run_says_no_tools_on_scheduling_only(self):
+        from tasks import load_tasks
+        plain = {t["id"]: t["prompt"] for t in load_tasks()}
+        seen = self._prompts([])
+        self.assertEqual(seen["T33"], plain["T33"] + bench.NO_TOOLS_NOTE)
+        self.assertEqual(seen["T01"], plain["T01"])
+
+    def test_openclaw_run_keeps_the_brief_unchanged(self):
+        from tasks import load_tasks
+        plain = {t["id"]: t["prompt"] for t in load_tasks()}
+        self.assertEqual(self._prompts(["--openclaw"])["T33"], plain["T33"])
+
+
+class TestNoToolsNoteRecorded(unittest.TestCase):
+    def _settings(self, argv):
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(bench, "RESULTS", Path(d)), \
+                mock.patch.object(bench, "preflight"), \
+                mock.patch.object(bench, "run_model", return_value={"tasks": {}}), \
+                mock.patch("builtins.print"):
+            bench.main(["--models", "fake"] + argv)
+            return json.loads(next(Path(d).glob("*/run.json")).read_text())["settings"]
+
+    def test_direct_scheduling_run_records_the_note(self):
+        self.assertEqual(self._settings(["--only", "T33"])["no_tools_note"], bench.NO_TOOLS_NOTE)
+
+    def test_nothing_recorded_when_not_appended(self):
+        self.assertIsNone(self._settings(["--only", "T01"])["no_tools_note"])
+        self.assertIsNone(self._settings(["--only", "T33", "--openclaw"])["no_tools_note"])
+
+    def test_scheduling_budget_leaves_room_to_reason(self):
+        from tasks import load_tasks
+        budgets = {t["max_tokens"] for t in load_tasks() if t["category"] == "scheduling"}
+        self.assertEqual(budgets, {12000})
+
+    def test_inkling_serving_ids_have_rates(self):
+        from lib.report import RATES
+        for name, rate in (("Small", (0.30, 1.0)), ("Mini", (0.15, 0.50))):
+            r = RATES[f"thinkingmachines/Inkling-2-{name}:peft:262144:serving"]
+            self.assertEqual((r["in"], r["out"]), rate)

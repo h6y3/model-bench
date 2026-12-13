@@ -20,6 +20,9 @@ RESULTS = ROOT / "results"
 DEFAULT_MODELS = ["glm-5.3-flash:cloud", "kimi-k2.7-code:cloud", "gemma4:31b:cloud"]
 OLLAMA_URL = "http://127.0.0.1:11434/v1"
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
+# The scheduling brief comes from an agent that has tools; a direct API call has none.
+NO_TOOLS_NOTE = ("\nNo tools are available here and no files can be read. Do not attempt a tool "
+                 "call; decide from this brief alone.\n")
 
 
 def make_client(base_url, api_key="ollama", extra_body=None):
@@ -162,6 +165,10 @@ def main(argv=None):
             print(f"{t['id']} [{t['category']}] judge={t['judge']} — {t['title']}")
         return 0
 
+    if not args.openclaw:
+        tasks = [{**t, "prompt": t["prompt"] + NO_TOOLS_NOTE} if t["category"] == "scheduling" else t
+                 for t in tasks]
+
     judge_enabled = args.judge is not None
     judge_model = args.judge
     base_url = args.base_url or (OPENROUTER_URL if args.openrouter else OLLAMA_URL)
@@ -203,6 +210,8 @@ def main(argv=None):
                         "concurrency": args.concurrency, "only": args.only,
                         "provider": extra.get("provider"),
                         "thinking": args.thinking if args.openclaw else None,
+                        "no_tools_note": NO_TOOLS_NOTE if not args.openclaw and any(
+                            t["category"] == "scheduling" for t in tasks) else None,
                         "api_key_env": key_env,
                         "judge_base_url": judge_url if judge_enabled else None},
            "results": {}}

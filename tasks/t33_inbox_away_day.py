@@ -56,6 +56,6 @@ TASK = {
     "checkers": [{"type": "predicate", "fn": grade,
                   "expected": "both moved to pCourse on feasible days, not both on a one-slot day"}],
     "timeout_s": 600,
-    "max_tokens": 4000,
+    "max_tokens": 12000,
     "judge": False,
 }

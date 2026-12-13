@@ -22,6 +22,9 @@ Added two synthetic email cases (quoted stale request and corrected deadline) an
 
 Run `20261207-002520` is the immutable first pass. Table uses a corrected T40 rubric: all seven said distinct and cited the scope headings (A1/B1). That evidence is valid; the original grader accepted only the policy lines (A2/B2). The updated rubric accepts either pair. The initial raw report retains its original scores. On the new cases, fencing was a format failure, not a misunderstanding of email facts. T34 measured isolated, capped completion, not the earlier Gateway tool environment.
 
+Note (2026-12-13): the T34 column predates the no-tools note and the 12000-token
+budget that direct runs of T33-T37 now use, so it is not comparable with later runs.
+
 Repeat `20261207-002844` used the updated grader and the same prompts. Both DeepSeeks and Kimi passed all four new cases. The report's four-task estimated costs were $0.0014, $0.0051 and $0.0183 respectively (DeepSeek peak rates, before any discounts). These are token-based estimates, not observed subscription quota. On the first pass the two email cases completed in 0.83/0.76 s for DeepSeek Flash, 0.95/1.23 s for DeepSeek Pro, and 1.45/2.07 s for Kimi. Two short synthetic tasks are not a production p95.
 
 ## Next gate

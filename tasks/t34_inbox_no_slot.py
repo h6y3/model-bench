@@ -33,6 +33,6 @@ TASK = {
     ], DAYS),
     "checkers": [{"type": "predicate", "fn": grade, "expected": "decision ask, no date"}],
     "timeout_s": 600,
-    "max_tokens": 4000,
+    "max_tokens": 12000,
     "judge": False,
 }

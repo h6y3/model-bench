@@ -50,6 +50,11 @@ different precisions. Each task in `run.json` records the model and provider
 that actually answered (`served_model`, `served_provider`), and the report lists
 them under **Served by**. `--judge-base-url` points the judge elsewhere.
 
+**Scheduling tasks on a direct API.** T33-T37 carry a brief written for an
+agent with tools. Without `--openclaw` the harness appends a short note saying
+no tools are available, so a model is not marked down for trying to read the
+brief's skill files. `run.json` records the note under `settings`.
+
 **OpenClaw.** `--openclaw` runs each task as one `openclaw agent` turn in a fresh
 session, the path an OpenClaw deployment's own jobs take: its system prompt,
 tools, logins and fallback-free model pin. Model ids are OpenClaw's

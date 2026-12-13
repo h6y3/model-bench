@@ -6,7 +6,18 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- T33-T37 told direct API models to read skill files when no tools were on
+  offer, so some tried to call them and failed. Direct runs now append a
+  no-tools note to these tasks and record it in `run.json`; `--openclaw` runs
+  are unchanged.
+- T33-T37 `max_tokens` raised from 4000 to 12000: at 4000, every miss in a
+  direct rerun was a truncation. Direct-run scores on these tasks from before
+  these two changes are not comparable.
+
 ### Added
+- Cost rates for Inkling 2 Small and Mini on Tinker Serving, and a screen of
+  both against glm-5.3-flash: `docs/2026-12-13-inkling-2-screen.md`.
 - T38–T41 synthetic email and note-review cases; seven-model results in
   `docs/2026-12-06-kimi-replacement.md`.
 - T33-T37, a Todoist Inbox planner choosing work dates from a computed

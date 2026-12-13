@@ -17,6 +17,9 @@ RATES = {
     "kimi-k2.7-code:cloud": {"in": 0.95, "out": 4.00},
     "minimax-m3.1-flash:cloud": {"in": 0.15, "out": 0.60},  # ollama.com/library, 2026-10-20
     "qwen/qwen3.8-flash": {"in": 0.15, "out": 0.47},  # openrouter.ai, 2026-11-25
+    # thinkingmachines.ai/tinker/pricing, 2026-12-13
+    "thinkingmachines/Inkling-2-Small:peft:262144:serving": {"in": 0.30, "out": 1.00},
+    "thinkingmachines/Inkling-2-Mini:peft:262144:serving": {"in": 0.15, "out": 0.50},
     "deepseek-v4.1-flash:cloud": {"in": 0.30, "out": 1.20},  # ollama.com/pricing peak rate, 2026-10-21; off-peak is half
 }
 
